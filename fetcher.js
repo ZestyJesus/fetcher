@@ -267,20 +267,28 @@
 
   // ----- main fetch + parse -----
   async function gcpdFetchAndParseAll(opts) {
+    const currentUrl = window.location.href;
+
+    const regex = /(?:profiles|id)\/([^/]+)/;
+
+    const match = currentUrl.match(regex);
+
+    const defaultFilenameBase = 'gcpd_matches';
+
     const cfg = Object.assign(
       {
         tab: 'playermatchhistory',
         delay: 100,
         maxPages: 2000,
         verbose: true,
-        filenameBase: 'gcpd_matches',
+        filenameBase: match ? match[1] + "_casual" : defaultFilenameBase + "_casual",
         parseDates: true,
         parseNumbers: true,
         dedupe: true
       },
       opts || {}
     );
-
+    console.log(cfg.filenameBase)
     const base = location.origin + location.pathname.replace(/\/$/, '');
     const sessionid = getSessionID();
     if (cfg.verbose)
@@ -409,7 +417,6 @@
   gcpdFetchAndParseAll({
     delay: 100,
     maxPages: 2000,
-    filenameBase: 'gcpd_matches',
     verbose: true
   })
     .then((r) => console.log('finished', r))
